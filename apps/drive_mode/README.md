@@ -3,9 +3,13 @@
 <img src="icon.png" width="72" align="left" alt="Drive Mode icon">
 
 The instrument cluster shows the drive mode you pick with the car's buttons, big in the middle and in its colour:
-**SPORT** and **SPORT PLUS** in red, **COMFORT** and **ADAPTIVE** in blue, **ECO PRO** in green (the car's own name
-for the mode, so Sport Individual shows as SPORT INDIVIDUAL). Your speed and gear stay under it; BMW's gear letter and
-seat-belt light at the bottom stay uncovered. Nothing else.
+**SPORT** and **SPORT PLUS** in red, **COMFORT** and **ADAPTIVE** in blue, **ECO PRO** in green, **ELECTRIC** in cyan
+(the car's own name for the mode, so Sport Individual shows as SPORT INDIVIDUAL, and a name we don't know shows as the
+car sends it). On a plug-in hybrid the eDrive mode (HYBRID, ELECTRIC) shows under it when the car puts it in the
+mode's name. Your speed and gear stay under that; BMW's gear letter and seat-belt light at the bottom stay uncovered.
+
+A mode that doesn't show? The page on the centre screen lists **what the car sends** for the drive mode: a photo of it
+in that mode says what to add.
 
 ## Getting it going
 

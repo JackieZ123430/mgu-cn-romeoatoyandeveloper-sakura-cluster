@@ -233,7 +233,8 @@
  *   plain label follow that reading's limit.
  * Text "showWhen": "shift" (at the shift point, blinking at 4 Hz with Sakura's blossoms: give it "rate": 25) / "!shift",
  *   "warn:oil" | "warn:coolant" | "warn:boost" (that reading over its warning limit) / "!warn:...".
- * Text "lit": { "when": "shift" | "mode:COMFORT" | "mode:SPORT" | "mode:ECO PRO" | "ampm:AM" | "ampm:PM" | "warn:oil" | "warn:coolant",
+ * Text "lit": { "when": "shift" | "mode:COMFORT" | "mode:SPORT" | "mode:ECO PRO" | "name:ELECTRIC" (a word of {{modeName}} {{eDrive}}) |
+ *   "ampm:AM" | "ampm:PM" | "warn:oil" | "warn:coolant",
  *   "color": a role (fg), "blink": ms (optional) }: the text takes that colour while the condition holds, and with "blink" it is
  *   hidden every other "blink" ms (give the text a "rate" under it); the VFD theme's labels that light up like a dash's.
  *   A list of them: the first whose condition holds (Drive Mode: the mode's name in the mode's colour).
@@ -483,6 +484,18 @@ const SETUP = {
 };
 const SETUP_LEVEL = { EFFICIENT: 1, COMFORT: 1, SPORT: 2, 'SPORT PLUS': 3, INDIVIDUAL: 0 };
 
+// a plug-in hybrid's eDrive mode words in its drive mode name (HYBRID, ELECTRIC, BATTERY CONTROL, MAX / AUTO EDRIVE)
+const EDRIVE_WORDS = ['HYBRID', 'ELECTRIC', 'ELECTRICAL', 'EDRIVE', 'MAX', 'AUTO', 'BATTERY', 'CONTROL', 'SAVE', 'CHARGE'];
+/** The car's name for a drive mode as words: PHEV_ / HEV_ in front and STANDARD left off. */
+function modeWords(raw) {
+    return String(raw).trim().toUpperCase().split(/[_\s]+/).filter((w) => w && w !== 'PHEV' && w !== 'HEV' && w !== 'STANDARD');
+}
+/** The car's name split into the drive mode and a plug-in hybrid's eDrive mode: { drive: 'ECO PRO', edrive: 'HYBRID' }. */
+function modeNames(raw) {
+    const w = modeWords(raw), e = w.filter((x) => EDRIVE_WORDS.indexOf(x) >= 0), d = w.filter((x) => EDRIVE_WORDS.indexOf(x) < 0);
+    return d.length ? { drive: d.join(' '), edrive: e.join(' ') } : { drive: e.join(' '), edrive: '' };
+}
+
 function driveModeOf(raw) {
     let v = raw;
     if (typeof v === 'string' && /^\d+$/.test(v.trim())) v = Number(v.trim());
@@ -493,11 +506,14 @@ function driveModeOf(raw) {
         return null;
     }
     if (typeof v !== 'string') return null;
-    // plug-in hybrids put PHEV_ in front: PHEV_SPORT_STANDARD (a G01 X3 PHEV, Nov 21 2026), PHEV_COMFORT_..., PHEV_ECO_PRO_...
-    const u = v.trim().toUpperCase().replace(/^(PHEV|HEV|HYBRID)_/, '');
-    if (u.indexOf('SPORT') === 0) return 'sport';
-    if (u.indexOf('ECO') === 0 || u.indexOf('EFFICIEN') === 0) return 'eco';
-    if (u.indexOf('COMFORT') === 0 || u.indexOf('ADAPTIVE') === 0) return 'comfort';
+    // plug-in hybrids put PHEV_ in front (PHEV_SPORT_STANDARD, a G01 X3 PHEV, Nov 21 2026), and with Comfort or Eco Pro
+    // the eDrive mode may be in the name too, in front of it or after it: the mode is any word of it
+    const w = modeWords(v), any = (f) => w.some(f);
+    if (any((x) => x.indexOf('SPORT') === 0)) return 'sport';
+    if (any((x) => x.indexOf('ECO') === 0 || x.indexOf('EFFICIEN') === 0)) return 'eco';
+    if (any((x) => x.indexOf('COMFORT') === 0 || x.indexOf('ADAPTIVE') === 0)) return 'comfort';
+    // the eDrive mode alone (HYBRID, ELECTRIC, BATTERY CONTROL): the car drives as in Comfort
+    if (any((x) => EDRIVE_WORDS.indexOf(x) >= 0)) return 'comfort';
     return null;
 }
 
@@ -589,6 +605,8 @@ class HudApp {
         this.driveMode = null;           // 'comfort' | 'sport' | 'eco', once the car has said
         this.driveRaw = null;            // a drive mode value the car sent that we don't know (shown in the status)
         this.driveVariant = null;        // 'plus' (Sport+ / Comfort+ / Eco Pro+), 'individual', or null
+        this.driveModeRaw = null;        // the car's own value for the drive mode, the last it sent ({{modeName}}, {{eDrive}})
+        this.driveSeen = [];             // every value it sent since the start, the last 8 (Drive Mode's page)
         this.carUnits = { press: null, temp: null, psiSeen: false };   // the car's display units, for the TPMS values
         this.program = null;             // 'S' / 'M' from the MDrive gearbox display, else null (D)
         this.gradeMode = null;           // the same display for the shift grades: D / S / M, null while unknown
@@ -853,7 +871,11 @@ class HudApp {
                     this._diag('HMI', v);
                     const raw = v && v.actualValueModeDrivingExperience;
                     const m = driveModeOf(raw), variant = m ? driveVariantOf(raw) : null;
+                    const seen = String(JSON.stringify(raw)).slice(0, 40);
+                    if (this.driveSeen.indexOf(seen) < 0) { this.driveSeen.push(seen); if (this.driveSeen.length > 8) this.driveSeen.shift(); }
                     if (!m) {
+                        // shown as the car names it ({{modeName}}), the layout kept
+                        if (raw !== this.driveModeRaw) { this.driveModeRaw = raw; this.widgets.forEach((x) => { x.last = null; }); }
                         // a value we don't know (M cars: Efficient / Sport / Sport+, issue #8): logged and shown on the
                         // Settings tab's status line, so a driver can tell us what the car sends
                         const t = String(JSON.stringify(raw)).slice(0, 60);
@@ -1370,7 +1392,7 @@ class HudApp {
         try {
             // nothing to show while byMode is off; the busy candidates (drop: they notify with every boost or power
             // change) are looked at once a second at most, never on every notification
-            if (this.setting('byMode') !== true) return;
+            if (this.setting('byMode') !== true && !this.config.modeCheck) return;
             if (drop) {
                 const now = Date.now();
                 if (now - (this.diagAt[name] || 0) < 1000) return;
@@ -1378,7 +1400,7 @@ class HudApp {
             }
             let o = v;
             if (v && typeof v === 'object' && drop) { o = {}; Object.keys(v).forEach((k) => { if (drop.indexOf(k) < 0) o[k] = v[k]; }); }
-            const t = String(JSON.stringify(o)).replace(/"/g, '').slice(0, 84);
+            const t = String(JSON.stringify(o)).replace(/"/g, '').slice(0, this.config.modeCheck ? 200 : 84);
             if (this.modeDiag[name] === t) return;
             this.modeDiag[name] = t;
             const n = this.modeDiagLogged[name] = (this.modeDiagLogged[name] || 0) + 1;
@@ -1392,7 +1414,7 @@ class HudApp {
      * candidates the app listens to (its app.json; main.js gives them to the page), so none shows "--" for ever.
      */
     modeDiagLines(names) {
-        if (this.setting('byMode') !== true) return [];
+        if (this.setting('byMode') !== true && !this.config.modeCheck) return [];
         return (names || ['HMI', 'MDrive', 'Engine', 'Sport2']).map((n, i) => (i ? '' : 'Drive mode check: ') + n + '  ' + (this.modeDiag[n] || '--'));
     }
 
@@ -1541,6 +1563,7 @@ class HudApp {
         const i = String(when).indexOf(':'), k = i < 0 ? when : when.slice(0, i), v = i < 0 ? '' : when.slice(i + 1);
         if (k === 'shift') return !!this._shift().now;
         if (k === 'mode') return this._token('mode').indexOf(v) === 0;
+        if (k === 'name') return (' ' + this._token('modeName') + ' ' + this._token('eDrive')).indexOf(' ' + v) >= 0;
         if (k === 'ampm') return this._token('ampm') === v;
         if (k === 'warn') return this._overLimit(v);
         return false;
@@ -1893,10 +1916,15 @@ class HudApp {
                 const base = this.driveMode === 'sport' ? 'SPORT' : this.driveMode === 'eco' ? 'ECO PRO' : 'COMFORT';
                 return base + (this.driveVariant === 'plus' ? ' PLUS' : this.driveVariant === 'individual' ? ' INDIVIDUAL' : '');
             }
-            case 'modeName': {      // the car's own name for it (ADAPTIVE, SPORT INDIVIDUAL ...), else as {{mode}}
-                const raw = typeof this.driveModeRaw === 'string' ? this.driveModeRaw.trim().toUpperCase() : '';
-                if (!this.driveMode || !/^[A-Z_]+$/.test(raw)) return this._token('mode');
-                return raw.replace(/^(PHEV|HEV|HYBRID)_/, '').replace(/_STANDARD$/, '').replace(/_/g, ' ');
+            case 'modeName': {      // the car's own name for it (ADAPTIVE, SPORT INDIVIDUAL, one it sends we don't know ...)
+                const raw = this.driveModeRaw, named = typeof raw === 'string' && /^[A-Za-z0-9_ ]+$/.test(raw.trim()) && !/^\d+$/.test(raw.trim());
+                if (named) return modeNames(raw).drive;
+                if (raw !== null && raw !== undefined && !driveModeOf(raw)) return 'MODE ' + String(raw).slice(0, 12);   // a number we don't know
+                return this.driveMode ? this._token('mode') : '';
+            }
+            case 'eDrive': {        // a plug-in hybrid's eDrive mode in the name (HYBRID, ELECTRIC), else nothing
+                const raw = this.driveModeRaw;
+                return typeof raw === 'string' && /^[A-Za-z0-9_ ]+$/.test(raw.trim()) ? modeNames(raw).edrive : '';
             }
             case 'modeJa': return !this.driveMode ? '' : this.driveMode === 'sport' ? 'スポーツ' : this.driveMode === 'eco' ? 'エコ' : '快適';
             case 'gear': {

@@ -4,6 +4,7 @@ Newest first. Dates are when the build was pushed.
 
 ## Nov 30 2026
 
+- **Drive Mode 0.1.1: Comfort, Eco Pro, Hybrid and Electric on a plug-in hybrid.** On a 745e only Sport showed: in the other modes the car puts more in the mode's name (the eDrive mode, as far as we can tell), and only names that start with the mode were understood. Now any word of the name counts, the drive mode shows big with the eDrive mode under it (COMFORT over HYBRID, ECO PRO over ELECTRIC, ELECTRIC alone in cyan), and a name we have never seen shows as the car sends it instead of nothing. The page on the centre screen now lists what the car sends for the drive mode since the start, for a photo if a mode still doesn't show. Tested on the bench with names like the car's; the 745e's real names are still to be seen.
 - **New: Drive Mode 0.1.0.** One thing only: the instrument cluster shows the drive mode you pick with the car's buttons, big in the middle and in its colour (SPORT and SPORT PLUS red, COMFORT and ADAPTIVE blue, ECO PRO green, the car's own name for the mode), with your speed and gear under it. A small page on the centre screen shows the mode and turns it off. Set Cluster Themes to Off while you use it: both draw on the cluster. Tested on the bench with a plug-in hybrid's mode values (PHEV_SPORT_STANDARD and the rest); not yet on a car.
 - Cluster Themes, HUD Widgets: no change (their shared engine learned what Drive Mode needs; they keep their versions until their next release).
 
