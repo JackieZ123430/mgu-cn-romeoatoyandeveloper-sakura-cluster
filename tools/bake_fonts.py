@@ -150,7 +150,15 @@ CLUSTER_FONTS = [
      {'pixel': True, 'alt': ('DotGothic16-Regular.ttf', 32)}),
     ('sk_jp', 'DotGothic16-Regular.ttf', 32, '油温水温燃料過給速度加航続外気時刻高', 0, None, None, '', {'pixel': True}),
 ]
-FONTS = {'idrive_hud_widgets': HUD_FONTS, 'cluster_themes': CLUSTER_FONTS}
+# Drive Mode: the mode's name big in the middle, the speed and the gear beside it, in BMW's Michroma
+DRIVE_MODE_FONTS = [
+    ('dm_mode', 'Michroma-Regular.ttf', 92, UPPER + ' ', 3),
+    ('dm_mode_s', 'Michroma-Regular.ttf', 60, UPPER + ' ', 2),   # "fit": SPORT INDIVIDUAL, ECO PRO PLUS
+    ('dm_speed', 'Michroma-Regular.ttf', 74, DIGITS + '-', 3),
+    ('dm_gear', 'Michroma-Regular.ttf', 70, DIGITS + 'PRNDSM-', 3),
+    ('dm_unit', 'Barlow-Medium.ttf', 24, LOWER + UPPER + '/'),
+]
+FONTS = {'idrive_hud_widgets': HUD_FONTS, 'cluster_themes': CLUSTER_FONTS, 'drive_mode': DRIVE_MODE_FONTS}
 PAD = 2
 ATLAS_W = 1024
 

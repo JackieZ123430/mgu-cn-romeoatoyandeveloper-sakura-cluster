@@ -161,6 +161,17 @@ const THEMES = {
         bg: [0, 0, 0, 255], panel: [0, 0, 0, 255], line: [96, 110, 126, 255], head: [120, 212, 222, 255],
         ink: [12, 12, 14, 255], accent: [120, 212, 222, 255], well: [0, 0, 0, 255],
     },
+    // Drive Mode (apps/drive_mode, Nov 30 2026): the drive mode's name on black, in the mode's colour
+    drivemode: {
+        name: 'Drive Mode',
+        fg: [238, 240, 244, 255], dim: [150, 158, 172, 255], track: [255, 255, 255, 90], arc: [238, 240, 244, 255],
+        glow: 0, stripe: false,
+        bar: { low: [96, 168, 255], mid: [238, 240, 244], high: [255, 58, 44], midAt: 'shift' },
+        rev: { from: [96, 168, 255], to: [255, 58, 44] },
+        bg: [0, 0, 0, 255], panel: [0, 0, 0, 255], line: [70, 76, 88, 255], head: [238, 240, 244, 255],
+        ink: [12, 12, 14, 255], accent: [238, 240, 244, 255], well: [0, 0, 0, 255],
+        sport: [255, 58, 44, 255], comfort: [96, 168, 255, 255], eco: [70, 222, 140, 255],
+    },
     // Dyno (layout dyno.json, Nov 8 2026): readout tiles in BMW M's colours: near-black tiles with an M light-blue
     // strip, bars light blue -> dark blue -> red (bar1, bar2, hot), a tile goes M red (warn) over its warning limit
     dyno: {

@@ -16,6 +16,12 @@ Redraws the whole instrument cluster in a theme of your choice: an M-style clust
 <p align="center"><img src="docs/images/cluster-nightdrive.png" width="900" alt="Night Drive theme"></p>
 <p align="center"><img src="docs/images/cluster-evaurora.png" width="900" alt="Aurora theme"></p>
 
+## Drive Mode
+
+<img src="apps/drive_mode/icon.png" width="72" align="left" alt="Drive Mode icon">
+
+The cluster shows only the drive mode you pick, big and in its colour: SPORT in red, COMFORT in blue, ECO PRO in green, with your speed and gear under it. [Read more](apps/drive_mode/README.md)
+
 ## PSX
 
 <img src="apps/psx/icon.png" width="72" align="left" alt="PSX icon">

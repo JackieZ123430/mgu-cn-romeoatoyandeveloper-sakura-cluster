@@ -236,6 +236,7 @@
  * Text "lit": { "when": "shift" | "mode:COMFORT" | "mode:SPORT" | "mode:ECO PRO" | "ampm:AM" | "ampm:PM" | "warn:oil" | "warn:coolant",
  *   "color": a role (fg), "blink": ms (optional) }: the text takes that colour while the condition holds, and with "blink" it is
  *   hidden every other "blink" ms (give the text a "rate" under it); the VFD theme's labels that light up like a dash's.
+ *   A list of them: the first whose condition holds (Drive Mode: the mode's name in the mode's colour).
  *   "glow": "lit" glows only while lit.
  * Text "showWhen": "abnormal" (or "abnormal:oil" / "abnormal:coolant" on a plain label): empty while that temperature is
  *   normal and the setting "smartTemps" is on; temperature values take their band's colour, outside blue at 3 C and
@@ -624,9 +625,11 @@ class HudApp {
         this.mapShown = false;           // "mapUp" when the layout was built (or last opened / closed, mapLive)
         this.mapLive = false;            // the active layout opens and closes its map window without a rebuild
         // the screen shared with the other app (screen.js): stepping aside while the driver gave it to the other one
-        this.screen = new Screen(this.target === 'panel' ? 'cluster' : 'hud', ctx.dataDir, this.log,
-            () => !!(this.started && this.activeName && this.activeName !== 'off'), () => this._guard('screen', () => this._rebuild()),
-            () => this.scenesApart === true);
+        // (config.shareScreen false: an app that is neither of the two, Drive Mode, keeps out of it)
+        this.screen = this.config.shareScreen === false ? Screen.none()
+            : new Screen(this.target === 'panel' ? 'cluster' : 'hud', ctx.dataDir, this.log,
+                () => !!(this.started && this.activeName && this.activeName !== 'off'), () => this._guard('screen', () => this._rebuild()),
+                () => this.scenesApart === true);
         // cluster-render 0.5.1+ gives the panel its own scene id, so the cluster and the HUD can show at once; null until
         // its status says (sceneIdsOf), false while they share one (older versions, or a panel fallen back after the guard)
         this.scenesApart = null;
@@ -1357,9 +1360,9 @@ class HudApp {
     /** A drive mode from the car (FES, or M Drive on M cars): the layout for it, or the status line. */
     _driveMode(m, variant, raw) {
         if (this.demoKeep) { this.demoKeep.mode = m; this.demoKeep.variant = variant; return; }   // the demo show has the mode; kept for after
-        if (m === this.driveMode && variant === this.driveVariant) return;
+        if (m === this.driveMode && variant === this.driveVariant && raw === this.driveModeRaw) return;
         this.log.info('drive mode ' + MODE_NAME[m] + (variant ? ' ' + variant : '') + ' (' + raw + ')');
-        this.driveMode = m; this.driveVariant = variant;
+        this.driveMode = m; this.driveVariant = variant; this.driveModeRaw = raw;
         if (this._layoutName() !== this.activeName) this._rebuild(); else this._status();
     }
 
@@ -1889,6 +1892,11 @@ class HudApp {
                 if (!this.driveMode) return '';
                 const base = this.driveMode === 'sport' ? 'SPORT' : this.driveMode === 'eco' ? 'ECO PRO' : 'COMFORT';
                 return base + (this.driveVariant === 'plus' ? ' PLUS' : this.driveVariant === 'individual' ? ' INDIVIDUAL' : '');
+            }
+            case 'modeName': {      // the car's own name for it (ADAPTIVE, SPORT INDIVIDUAL ...), else as {{mode}}
+                const raw = typeof this.driveModeRaw === 'string' ? this.driveModeRaw.trim().toUpperCase() : '';
+                if (!this.driveMode || !/^[A-Z_]+$/.test(raw)) return this._token('mode');
+                return raw.replace(/^(PHEV|HEV|HYBRID)_/, '').replace(/_STANDARD$/, '').replace(/_/g, ' ');
             }
             case 'modeJa': return !this.driveMode ? '' : this.driveMode === 'sport' ? 'スポーツ' : this.driveMode === 'eco' ? 'エコ' : '快適';
             case 'gear': {
@@ -2934,10 +2942,11 @@ class HudApp {
             if (w.warnColor && this._warning(w)) role = w.warnColor;
             else if (w.warnFlash !== false && this._warning(w) && Math.floor(now / WARN_FLASH_MS) % 2 === 0) role = 'hot';
             // "lit": a label that lights up (the VFD's drive modes, AM / PM, SHIFT, HOT), blinking if it has "blink"
-            const litOn = !!w.lit && this._litNow(w.lit.when);
+            const lit = !w.lit ? null : Array.isArray(w.lit) ? w.lit.find((l) => this._litNow(l.when)) || null : this._litNow(w.lit.when) ? w.lit : null;
+            const litOn = !!lit;
             if (litOn) {
-                role = w.lit.color || 'fg';
-                if (w.lit.blink && Math.floor(now / w.lit.blink) % 2 === 1) s = '';
+                role = lit.color || 'fg';
+                if (lit.blink && Math.floor(now / lit.blink) % 2 === 1) s = '';
             }
             const key = s + '|' + role;
             if (!force && key === x.last) return;

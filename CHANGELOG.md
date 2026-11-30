@@ -2,6 +2,11 @@
 
 Newest first. Dates are when the build was pushed.
 
+## Nov 30 2026
+
+- **New: Drive Mode 0.1.0.** One thing only: the instrument cluster shows the drive mode you pick with the car's buttons, big in the middle and in its colour (SPORT and SPORT PLUS red, COMFORT and ADAPTIVE blue, ECO PRO green, the car's own name for the mode), with your speed and gear under it. A small page on the centre screen shows the mode and turns it off. Set Cluster Themes to Off while you use it: both draw on the cluster. Tested on the bench with a plug-in hybrid's mode values (PHEV_SPORT_STANDARD and the rest); not yet on a car.
+- Cluster Themes, HUD Widgets: no change (their shared engine learned what Drive Mode needs; they keep their versions until their next release).
+
 ## Nov 23 2026
 
 - **PSX 0.3.0: games full screen.** While a game runs it covers the whole centre screen, with no header or button bar: at 4:3 as high as the screen (the game's name, the players and a Menu button beside it), or wide (16:9), or stretched to fill it, picked with **Picture** in the pause menu (or Game picture in Settings). The PS button or a tap on the screen opens the pause menu; Quit to the games brings the app's pages back. Paused because the car moves, the menu now says that **Parked only** in Settings is what does it, for passengers who play on the move. Tested on the bench (the three pictures, the menu, back to the pages); not yet on a car.

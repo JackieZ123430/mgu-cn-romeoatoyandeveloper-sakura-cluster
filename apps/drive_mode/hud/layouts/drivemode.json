@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "name": "Drive Mode",
+  "packWaste": 3,
+  "theme": "drivemode",
+  "_about": "The drive mode's name big in the middle, in the mode's colour (Sport red, Eco Pro green, Comfort blue), the speed and gear under it. Black over BMW's gauges down to y 660: BMW's gear letter and seat-belt light stay uncovered. Widget reference: shared/hud.js header.",
+  "widgets": [
+    {
+      "id": "bg",
+      "type": "fill",
+      "class": "content",
+      "z": 0,
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 660,
+      "color": "bg"
+    },
+    {
+      "id": "mode",
+      "type": "text",
+      "z": 5,
+      "x": 260,
+      "y": 230,
+      "w": 1400,
+      "h": 91,
+      "text": "{{modeName}}",
+      "font": "dm_mode",
+      "fit": [
+        "dm_mode_s"
+      ],
+      "color": "fg",
+      "align": "center",
+      "lit": [
+        {
+          "when": "mode:SPORT",
+          "color": "sport"
+        },
+        {
+          "when": "mode:ECO",
+          "color": "eco"
+        },
+        {
+          "when": "mode:COMFORT",
+          "color": "comfort"
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "type": "text",
+      "z": 5,
+      "x": 700,
+      "y": 400,
+      "w": 280,
+      "h": 68,
+      "text": "{{speed}}",
+      "font": "dm_speed",
+      "color": "fg",
+      "align": "right"
+    },
+    {
+      "id": "unit",
+      "type": "text",
+      "z": 5,
+      "x": 996,
+      "y": 435,
+      "w": 100,
+      "h": 27,
+      "text": "{{u:speedLc}}",
+      "font": "dm_unit",
+      "color": "dim",
+      "align": "left"
+    },
+    {
+      "id": "gear",
+      "type": "text",
+      "z": 5,
+      "x": 1120,
+      "y": 403,
+      "w": 140,
+      "h": 65,
+      "text": "{{gear}}",
+      "font": "dm_gear",
+      "color": "dim",
+      "align": "left"
+    }
+  ]
+}

@@ -119,4 +119,11 @@ class Screen {
 }
 
 Screen.NAMES = NAMES;
+/** For an app that shares no screen with the other one (config.shareScreen false): never steps aside, says nothing. */
+Screen.none = () => ({
+    me: null, other: null, otherName: '', yielded: false, claimAt: 0, peer: null,
+    start() {}, stop() {}, beat() {}, claim() {}, release() {},
+    together() { return true; }, otherOn() { return false; },
+});
+
 module.exports = Screen;
